@@ -1,4 +1,6 @@
-try:
-    1 / 0
-except ZeroDivisionError:
-    raise
+def divide(numerator: int, denominator: int) -> float:
+    """Return numerator divided by denominator."""
+    try:
+        return numerator / denominator
+    except ZeroDivisionError:
+        raise

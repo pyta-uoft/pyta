@@ -47,6 +47,22 @@ to obscure and hard-to-detect bugs.
 
 - [The scope of index variables in Python's for loops]
 
+(W0604)=
+
+### Global at module level (W0604)
+
+This error occurs when a `global` statement is used at the module level, where it has no effect.
+
+```{literalinclude} /../../../examples/pylint/w0604_global_at_module_level.py
+
+```
+
+Corrected version:
+
+```python
+my_list = [1, 2, 3]
+```
+
 (E0103)=
 
 ### Not in loop (E0103)
@@ -384,6 +400,41 @@ Corrected version:
 get_sum(1, 2)
 ```
 
+(W1114)=
+
+### Arguments out of order (W1114)
+
+This error occurs when positional arguments have the same names as a function's parameters but are
+passed in a different order. Pass them in the order given by the function definition.
+
+```{literalinclude} /../../../examples/pylint/w1114_arguments_out_of_order.py
+
+```
+
+Corrected version:
+
+```python
+return f(x, y, z)
+```
+
+(W1116)=
+
+### Invalid second argument to isinstance (W1116)
+
+This error occurs when the second argument to `isinstance` is not a type or tuple of types.
+
+```{literalinclude} /../../../examples/pylint/w1116_isinstance_second_argument_not_valid_type.py
+
+```
+
+Corrected version:
+
+```python
+def is_integer(value: object) -> bool:
+    """Return whether value is an integer."""
+    return isinstance(value, int)
+```
+
 (W1117)=
 
 ### Keyword argument superseded by positional argument (W1117)
@@ -591,7 +642,7 @@ Lists, dictionaries, and sets are unhashable and cannot be used in these context
 
 ```
 
-Corrected version, using a tuple:
+Corrected version (using a tuple):
 
 ```python
 data = {}
@@ -609,15 +660,23 @@ This error occurs when a slice step is 0.
 
 ```
 
-(E0632)=
+(W0632)=
 
-### Unbalanced tuple unpacking (E0632)
+### Unbalanced tuple unpacking (W0632)
 
 This error occurs when we are trying to assign to multiple variables at once, but the right side has
 too few or too many values in the sequence.
 
-```{literalinclude} /../../../examples/pylint/e0632_unbalanced_tuple_unpacking.py
+```{literalinclude} /../../../examples/pylint/w0632_unbalanced_tuple_unpacking.py
 
+```
+
+Corrected version:
+
+```python
+numbers = (1, 2, 3, 4)
+
+one, two, three, four = numbers
 ```
 
 (W0644)=
@@ -1208,6 +1267,27 @@ This error occurs when we have a defined variable that is never used.
 
 ```{literalinclude} /../../../examples/pylint/w0612_unused_variable.py
 
+```
+
+(W0641)=
+
+### Possibly unused variable (W0641)
+
+This error occurs when a local variable is not used directly. In this case, a call to `locals()`
+could make it unclear whether the variable is needed. Use the variable explicitly or remove it.
+
+```{literalinclude} /../../../examples/pylint/w0641_possibly_unused_variable.py
+
+```
+
+Corrected version:
+
+```python
+def get_student() -> dict[str, object]:
+    """Return information about a student."""
+    name = "Alice"
+    age = 20
+    return {"name": name, "age": age}
 ```
 
 (W0613)=
@@ -2609,6 +2689,35 @@ def add_small_coins(nickels: int = 0, dimes: int = 0, quarters: int = 0) -> floa
 
 - [W0211](#W0211)
 
+(W0642)=
+
+### Assignment to self or cls (W0642)
+
+This error occurs when a method assigns a new value to its `self` or `cls` parameter. This does not
+change the object or class outside the method; assign to an attribute instead.
+
+```{literalinclude} /../../../examples/pylint/w0642_self_cls_assignment.py
+
+```
+
+Corrected version:
+
+```python
+class Student:
+    """A student with a name."""
+
+    number_of_students = 0
+
+    def rename(self, new_name: str) -> None:
+        """Change this student's name to new_name."""
+        self.name = new_name
+
+    @classmethod
+    def add_student(cls) -> None:
+        """Increase the number of students by one."""
+        cls.number_of_students += 1
+```
+
 (W0211)=
 
 ### Bad static method argument (W0211)
@@ -2833,6 +2942,38 @@ block for a particular exception will be reached.
 
 ```
 
+(W0706)=
+
+### Try except raise (W0706)
+
+This error occurs when an `except` block immediately re-raises the exception. Remove the unnecessary
+`try` and `except` blocks, or raise a more helpful exception if additional context is needed.
+
+```{literalinclude} /../../../examples/pylint/w0706_try_except_raise.py
+
+```
+
+Corrected version (removing the `except` block):
+
+```python
+def divide(numerator: int, denominator: int) -> float:
+    """Return numerator divided by denominator."""
+    return numerator / denominator
+```
+
+Corrected version (providing a detailed error message):
+
+```python
+def divide(numerator: int, denominator: int) -> float:
+    """Return numerator divided by denominator."""
+    try:
+        return numerator / denominator
+    except ZeroDivisionError as error:
+        raise ValueError(
+            f"Cannot divide {numerator} by {denominator}: the denominator must not be zero."
+        ) from error
+```
+
 (E0701)=
 
 ### Bad exception order (E0701)
@@ -2868,6 +3009,43 @@ def divide_and_square(numerator: float, denominator: float) -> float:
         return (numerator / denominator) ** 2
     except (ZeroDivisionError, OverflowError):
         return float('nan')
+```
+
+(W0715)=
+
+### Raising format tuple (W0715)
+
+This error occurs when an exception receives a format string and its values as separate arguments.
+Format the message before passing it to the exception.
+
+```{literalinclude} /../../../examples/pylint/w0715_raising_format_tuple.py
+
+```
+
+Corrected version:
+
+```python
+raise ValueError(f"Cannot divide {numerator} by {denominator}")
+```
+
+(W0716)=
+
+### Wrong exception operation (W0716)
+
+This error occurs when exception types are combined with an operator such as `+`. Put the exception
+types in a tuple to catch either one.
+
+```{literalinclude} /../../../examples/pylint/w0716_wrong_exception_operation.py
+
+```
+
+Corrected version:
+
+```python
+try:
+    1 / 0
+except (ZeroDivisionError, TypeError):
+    pass
 ```
 
 (E0704)=
@@ -4344,6 +4522,24 @@ and `pdb.set_trace()`) are found. These breakpoints should be removed in product
 
 ```{literalinclude} /../../../examples/pylint/w1515_forgotten_debug_statement.py
 
+```
+
+(W0511)=
+
+### Fixme (W0511)
+
+This error occurs when a comment such as `FIXME`, `TODO`, or `XXX` marks unfinished work. Complete
+the work and remove the comment before considering the code finished.
+
+```{literalinclude} /../../../examples/pylint/w0511_fixme.py
+
+```
+
+Corrected version:
+
+```python
+def f() -> None:
+    print("Implemented")
 ```
 
 (mypy-based-checks)=

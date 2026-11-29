@@ -1,15 +1,16 @@
-class Assigning:
-    def __init__(self, value: int, name: str) -> None:
-        self.value = value
+class Student:
+    """A student with a name."""
+
+    number_of_students = 0
+
+    def __init__(self, name: str) -> None:
         self.name = name
 
-    def new_attr(self, newvalue: int, newname: str) -> None:
-        # Wrong approach
-        self = newvalue  # Error on this line
-        # Correct approach
-        self.name = newname
+    def rename(self, new_name: str) -> None:
+        """Change this student's name to new_name."""
+        self = new_name  # Error on this line
 
     @classmethod
-    def new_cls(cls, newtype: type) -> type:
-        cls = newtype
-        return cls
+    def add_student(cls) -> None:
+        """Increase the number of students by one."""
+        cls = cls.number_of_students + 1  # Error on this line

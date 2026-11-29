@@ -380,8 +380,8 @@ def _wrap_marked_block_in_tracer(
 ) -> Optional[ast.With]:
     """Wrap the statements between the "# pyta: snapshot-tracer-start" and
     "# pyta: snapshot-tracer-end" comments in a `with` block using the tracer named
-    TRACER_ALIAS, and return the new `with` node. Mutates the parsed file, replacing the
-    marked statements with the `with` block.
+    TRACER_ALIAS, and return the new `with` node. Mutates tokens.tree, replacing the marked
+    statements with the `with` block.
 
     Return None (and leave the tree unchanged) if there is no code between the comments, so
     that nothing is traced.

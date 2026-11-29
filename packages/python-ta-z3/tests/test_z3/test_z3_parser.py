@@ -94,6 +94,14 @@ def test_apply_mod_floordiv_reject_non_ints(left, right) -> None:
         ("python[-4:-1]", "tho"),
         ("python[-4:]", "thon"),
         ("python[:-1]", "pytho"),
+        ("python[-10::1]", "python"),
+        ("python[-10:-1:1]", "pytho"),
+        ("python[:-10:1]", ""),
+        ("python[10::1]", ""),
+        ("python[:10:1]", "python"),
+        ("python[1:5:2]", "yh"),
+        ("python[:5:4]", "po"),
+        ("python[2:6:3]", "tn"),
     ],
 )
 def test_parse_subscript_op_with_negative_indexes(source, expected) -> None:
@@ -101,6 +109,20 @@ def test_parse_subscript_op_with_negative_indexes(source, expected) -> None:
     parser = Z3Parser({"python": z3.StringVal("python")})
     actual = parser.parse_subscript_op(extract_node(source))
     assert z3.eq(z3.simplify(actual), z3.StringVal(expected))
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "python[::-1]",
+        "python[5:1:-2]",
+    ],
+)
+def test_parse_subscript_op_rejects_negative_steps(source) -> None:
+    """Test that string slices with negative steps are rejected."""
+    parser = Z3Parser({"python": z3.StringVal("python")})
+    with pytest.raises(Z3ParseException):
+        parser.parse_subscript_op(extract_node(source))
 
 
 @pytest.mark.parametrize(

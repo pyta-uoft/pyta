@@ -39,6 +39,7 @@ list only contains the Pylint checkers enabled by default in PythonTA.
 
 ### 🐛 Bug fixes
 
+- Converted LSP diagnostic columns to UTF-16 code-unit offsets for Unicode source text.
 - Normalized static type checker message ranges to use zero-based start columns.
 - Raise a `FileNotFoundError` with informative message in `python_ta.debug.snapshot` when `npx` is not found on the PATH, preventing a subprocess from being spawned that will ultimately fail.
 - Fixed `DEBUG_CONTRACTS` logging the wrong attribute name when checking instance attribute types.
@@ -49,9 +50,8 @@ list only contains the Pylint checkers enabled by default in PythonTA.
 - Kept `JSONReporter` and `LSPReporter` standard output valid JSON by logging data-upload status messages to standard error.
 - Fixed false positive `redundant-condition` reports when variables constrained before a loop are reassigned in the loop body
 - Fixed `OneIterationChecker` crashing with an `IndexError` when the `z3` option is enabled and a loop is the last statement in a function
-- Fixed `Z3Parser.parse_subscript_op` to handle negative string indexing
 - Fixed missing `redundant-condition` reports on reassigned variables by adding versioning
-- Added index size constraints to `Z3Parser` for string indexing
+- Fixed the HTML report's Table of Contents sidebar expanding to half the page width and overlapping the error output in some browsers (e.g., Safari)
 
 ### 🔧 Internal changes
 

@@ -14,6 +14,9 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### 🐛 Bug fixes
 
 - Edited `Z3Parser.parse` to convert Python constants into corresponding Z3 expressions
+- Fixed `Z3Parser.parse_subscript_op` to handle negative string indexing
+- Added index size constraints to `Z3Parser` for string indexing
+- Edited `Z3Parser.parse_subscript_op` to correctly clamp bounds in string slicing
 
 ### 🔧 Internal changes
 

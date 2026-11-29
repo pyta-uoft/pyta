@@ -19,6 +19,10 @@ _PYCODESTYLE_PATH = "examples/custom_checkers/e9989_pycodestyle/"
 
 _PYCODESTYLE_CODES = ["E9989"]
 
+_EXAMPLE_CONFIGS = {
+    "w1405_inconsistent_quotes.py": {"check-quote-consistency": True},
+}
+
 _EXAMPLE_PREFIX_REGEX = r"[cerfw]\d{4}"
 _PYCODESTYLE_PREFIX_REGEX = r"^e\d{3}_(error|no_error)\.py$"
 
@@ -118,15 +122,17 @@ def _symbols_by_file_pyta(
         else:
             enable_checks = [os.path.basename(file).split("_")[0].upper()]
         buf = StringIO()
+        config = {
+            "output-format": "pyta-json",
+            "disable": ["all"],
+            "enable": enable_checks,
+            "z3": z3_enabled,
+            "allow-pylint-comments": allow_pylint_comments,
+        }
+        config.update(_EXAMPLE_CONFIGS.get(os.path.basename(file), {}))
         python_ta.check_all(
             module_name=file,
-            config={
-                "output-format": "pyta-json",
-                "disable": ["all"],
-                "enable": enable_checks,
-                "z3": z3_enabled,
-                "allow-pylint-comments": allow_pylint_comments,
-            },
+            config=config,
             output=buf,
         )
         pyta_list_output.extend(json.loads(buf.getvalue()))

@@ -1,3 +1,3 @@
-t = 'hello'
+message = "hello"
 
-print('{} {}'.format(t, t))  # Error on this line
+print("{} {}".format(message, message))  # Error on this line

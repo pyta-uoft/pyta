@@ -1612,6 +1612,13 @@ Corrected version:
 cafe = "coffee"
 ```
 
+(W2402)=
+
+### Non-ASCII file name (W2402)
+
+This error occurs when a Python filename contains a non-ASCII character. Rename the file using only
+ASCII characters so that it works reliably with editors and other development tools.
+
 (E0102)=
 
 ### Function redefined (E0102)
@@ -3747,6 +3754,26 @@ Corrected version:
 print('My name is {}'.format('Adam'))
 ```
 
+(W1203)=
+
+### Logging f-string interpolation (W1203)
+
+This error occurs when an f-string is evaluated before it is passed to a logging function. Pass the
+values as separate arguments so that logging can delay formatting until the message is emitted.
+
+```{literalinclude} /../../../examples/pylint/w1203_logging_fstring_interpolation.py
+
+```
+
+Corrected version:
+
+```python
+import logging
+
+student_name = "Ada"
+logging.info("Student: %s", student_name)
+```
+
 (E1305)=
 
 ### Too many format args (E1305)
@@ -3811,6 +3838,25 @@ print("%d" % 10)
 
 **Note**: PythonTA currently performs this check only for `%` formatting, not for `str.format()`
 or f-strings.
+
+(W1308)=
+
+### Duplicate string formatting argument (W1308)
+
+This error occurs when the same value is passed more than once to positional fields in a format
+string. Use a named field to pass the value once and reuse it in the string.
+
+```{literalinclude} /../../../examples/pylint/w1308_duplicate_string_formatting_argument.py
+
+```
+
+Corrected version:
+
+```python
+message = "hello"
+
+print("{msg} {msg}".format(msg=message))
+```
 
 (W1309)=
 
@@ -3879,6 +3925,23 @@ s = '{last_name}, {fist_name} - {age}'.format(last_name='bond', first_name='jame
 ```
 
 **See also**: [E1120](#E1120), [E1306](#E1120)
+
+(W1304)=
+
+### Unused format string argument (W1304)
+
+This error occurs when a named argument passed to `str.format` is not used by the format string.
+Remove the unused argument or add a corresponding field to the string.
+
+```{literalinclude} /../../../examples/pylint/w1304_unused_format_string_argument.py
+
+```
+
+Corrected version (removing the unused argument):
+
+```python
+print("{one} {two}".format(one="hello", two="world"))
+```
 
 (E1310)=
 
@@ -3952,6 +4015,81 @@ Corrected version (escaping the backslash):
 print('This is a tab: \t')
 print('This is a newline: \n')
 print('This is not an escape sequence: \\d')
+```
+
+(W1402)=
+
+### Anomalous Unicode escape in string (W1402)
+
+This error occurs when a byte string contains a Unicode escape such as `\u`, which has no effect in
+a byte string. Use a regular string when the value should contain a Unicode character.
+
+```{literalinclude} /../../../examples/pylint/w1402_anomalous_unicode_escape_in_string.py
+
+```
+
+Corrected version:
+
+```python
+print("\u0394")
+```
+
+(W1404)=
+
+### Implicit string concatenation (W1404)
+
+This error occurs when adjacent string literals in a collection are joined automatically. This often
+means that a comma is missing between separate values.
+
+```{literalinclude} /../../../examples/pylint/w1404_implicit_str_concat.py
+
+```
+
+Corrected version:
+
+```python
+greetings = ["hello", "goodbye"]
+```
+
+(W1405)=
+
+### Inconsistent quotes (W1405)
+
+This error occurs when single and double quotes are used inconsistently in the same module. Use one
+quote style consistently, except when another style avoids unnecessary escaping.
+
+```{literalinclude} /../../../examples/pylint/w1405_inconsistent_quotes.py
+
+```
+
+Corrected version:
+
+```python
+first_name = "Ada"
+last_name = "Lovelace"
+message = "Hello"
+
+print(message, first_name, last_name)
+```
+
+This check requires the `check-quote-consistency` option to be enabled.
+
+(W1501)=
+
+### Bad open mode (W1501)
+
+This error occurs when the mode passed to `open` is invalid. Use a supported mode such as `r` for
+reading, `w` for writing, `a` for appending, or `x` for creating a file.
+
+```{literalinclude} /../../../examples/pylint/w1501_bad_open_mode.py
+
+```
+
+Corrected version:
+
+```python
+with open("my_file.txt", "r"):
+    pass
 ```
 
 (W1503)=
@@ -4346,6 +4484,26 @@ and `pdb.set_trace()`) are found. These breakpoints should be removed in product
 
 ```
 
+(W4906)=
+
+### Deprecated attribute (W4906)
+
+This error occurs when code accesses an attribute that is deprecated and may be removed in a future
+release. Consult the relevant documentation and use the supported replacement.
+
+```{literalinclude} /../../../examples/pylint/w4906_deprecated_attribute.py
+
+```
+
+Corrected version:
+
+```python
+from configparser import ParsingError
+
+error = ParsingError("students.ini")
+source = error.source
+```
+
 (mypy-based-checks)=
 
 ## Mypy-based checks
@@ -4445,7 +4603,27 @@ This error occurs when a set is modified inside a for loop by adding or removing
 
 ```
 
-(#style) =
+(W4801)=
+
+### Looping through iterator (W4801)
+
+This error occurs when a nested loop consumes an iterator created outside the loops. The iterator is
+exhausted during the first outer iteration, so later iterations receive no values. Store the values
+in a reusable collection instead.
+
+```{literalinclude} /../../../examples/pylint/w4801_looping_through_iterator.py
+
+```
+
+Corrected version:
+
+```python
+fruits = tuple(name.upper() for name in ["apple", "banana"])
+
+for basket in ["red basket", "blue basket"]:
+    for fruit in fruits:
+        print(basket, fruit)
+```
 
 ## Style errors
 

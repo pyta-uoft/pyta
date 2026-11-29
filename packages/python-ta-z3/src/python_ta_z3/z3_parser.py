@@ -337,9 +337,12 @@ class Z3Parser:
     def _parse_string_slice(self, slice_node: nodes.Slice, value: z3.SeqRef) -> z3.ExprRef:
         """Convert a string slice into a Z3 expression."""
         step = 1 if slice_node.step is None else self._parse_number_literal(slice_node.step)
-        if not isinstance(step, int) or step == 0:
+
+        # Negative steps are not currently supported
+        if not isinstance(step, int) or step <= 0:
             raise Z3ParseException(f"Invalid string slice step {step}")
 
+        # Unit step
         if step == 1:
             lower = self._parse_slice_lower_bound(slice_node.lower, value)
             upper = self._parse_slice_upper_bound(slice_node.upper, value)
@@ -347,12 +350,12 @@ class Z3Parser:
                 raise Z3ParseException(f"Invalid slicing indexes {lower}, {upper}, {step}")
             return z3.SubString(value, lower, upper - lower)
 
+        # Positive step
         lower = 0 if slice_node.lower is None else self._parse_number_literal(slice_node.lower)
         upper = None if slice_node.upper is None else self._parse_number_literal(slice_node.upper)
         if not isinstance(lower, int) or not isinstance(upper, int) or lower < 0 or upper < 0:
             raise Z3ParseException(
-                "Unable to convert a slicing operation with a non-unit step length "
-                "and indeterminate bounds"
+                "Unable to convert a slicing operation with a non-unit step length and indeterminate bounds"
             )
 
         substrings = [z3.SubString(value, i, 1) for i in range(lower, upper, step)]

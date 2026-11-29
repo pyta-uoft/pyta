@@ -112,6 +112,20 @@ def test_parse_subscript_op_with_negative_indexes(source, expected) -> None:
 
 
 @pytest.mark.parametrize(
+    "source",
+    [
+        "python[::-1]",
+        "python[5:1:-2]",
+    ],
+)
+def test_parse_subscript_op_rejects_negative_steps(source) -> None:
+    """Test that string slices with negative steps are rejected."""
+    parser = Z3Parser({"python": z3.StringVal("python")})
+    with pytest.raises(Z3ParseException):
+        parser.parse_subscript_op(extract_node(source))
+
+
+@pytest.mark.parametrize(
     "source, expected_unsat",
     [
         ('python[0] == "p"', False),

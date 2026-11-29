@@ -119,3 +119,178 @@ def test_parse_subscript_op_index_bounds(source, expected_unsat) -> None:
     parser = Z3Parser({"python": z3.StringVal("python")})
     expr = parser.parse(extract_node(source))
     assert _is_unsat(expr, *parser.parsing_constraints) is expected_unsat
+
+
+def test_reject_built_in_call_with_keyword() -> None:
+    """Test that built-in function calls with a keyword argument raises a Z3ParseException."""
+    parser = Z3Parser()
+    with pytest.raises(Z3ParseException):
+        parser.parse(extract_node("sum([1, 2, 3], start=0)"))
+
+
+def test_parse_len_call_with_string() -> None:
+    """Test that len() call with a string literal argument is correctly parsed."""
+    parser = Z3Parser()
+    expr = parser.parse(extract_node('len("This string is 28 chars long")'))
+    assert z3.eq(z3.simplify(expr), z3.IntVal(28))
+
+
+def test_parse_len_call_with_string_variable() -> None:
+    """Test that len() call with a variable string argument is correctly parsed."""
+    parser = Z3Parser({"s": z3.String("s")})
+    expr = parser.parse(extract_node("len(s)"))
+    assert z3.eq(z3.simplify(expr), z3.Length(z3.String("s")))
+
+
+def test_parse_len_call_with_literal_list() -> None:
+    """Test that len() call with a list literal argument is correctly parsed."""
+    parser = Z3Parser()
+    expr = parser.parse(extract_node("len([1, 2, 3, 4, 5])"))
+    assert z3.eq(z3.simplify(expr), z3.IntVal(5))
+
+
+def test_reject_len_call_with_non_sequence() -> None:
+    """Test that len() call with a non-sequence argument raises a Z3ParseException."""
+    parser = Z3Parser()
+    with pytest.raises(Z3ParseException):
+        parser.parse(extract_node("len(4)"))
+
+
+def test_parse_abs_call_with_negative_int() -> None:
+    """Test that abs() call with a negative integer argument is correctly parsed."""
+    parser = Z3Parser()
+    expr = parser.parse(extract_node("abs(-10)"))
+    assert z3.eq(z3.simplify(expr), z3.IntVal(10))
+
+
+def test_parse_abs_call_with_negative_real() -> None:
+    """Test that abs() call with a negative real argument is correctly parsed."""
+    parser = Z3Parser()
+    expr = parser.parse(extract_node("abs(-3.14)"))
+    assert z3.eq(z3.simplify(expr), z3.RealVal(3.14))
+
+
+def test_parse_abs_call_with_positive_int() -> None:
+    """Test that abs() call with a positive integer argument is correctly parsed."""
+    parser = Z3Parser()
+    expr = parser.parse(extract_node("abs(1)"))
+    assert z3.eq(z3.simplify(expr), z3.IntVal(1))
+
+
+def test_reject_abs_call_with_non_numeric() -> None:
+    """Test that abs() call with a non-numeric argument raises a Z3ParseException."""
+    parser = Z3Parser()
+    with pytest.raises(Z3ParseException):
+        parser.parse(extract_node('abs("not a number")'))
+
+
+def test_parse_round_call_with_positive_float() -> None:
+    """Test that round() call with a positive float argument is correctly parsed."""
+    parser = Z3Parser()
+    expr = parser.parse(extract_node("round(3.75)"))
+    assert z3.eq(z3.simplify(expr), z3.IntVal(4))
+
+
+def test_parse_round_call_with_negative_float() -> None:
+    """Test that round() call with a negative float argument is correctly parsed."""
+    parser = Z3Parser()
+    expr = parser.parse(extract_node("round(-2.394)"))
+    assert z3.eq(z3.simplify(expr), z3.IntVal(-2))
+
+
+def test_parse_round_call_with_even_to_half() -> None:
+    """Test that round() call with an even integer portion ending in .5 is correctly parsed."""
+    parser = Z3Parser()
+    expr = parser.parse(extract_node("round(2.5)"))
+    assert z3.eq(z3.simplify(expr), z3.IntVal(2))
+
+
+def test_parse_round_call_with_odd_to_half() -> None:
+    """Test that round() call with a odd integer portion ending in .5 is correctly parsed."""
+    parser = Z3Parser()
+    expr = parser.parse(extract_node("round(-3.5)"))
+    assert z3.eq(z3.simplify(expr), z3.IntVal(-4))
+
+
+def test_reject_round_call_with_int() -> None:
+    """Test that round() call with an integer argument is correctly parsed."""
+    parser = Z3Parser()
+    expr = parser.parse(extract_node("round(5)"))
+    assert z3.eq(z3.simplify(expr), z3.IntVal(5))
+
+
+def test_reject_round_call_with_non_numeric() -> None:
+    """Test that round() call with a non-numeric argument raises a Z3ParseException."""
+    parser = Z3Parser()
+    with pytest.raises(Z3ParseException):
+        parser.parse(extract_node('round("not a number")'))
+
+
+def test_parse_sum_call_with_list_literal() -> None:
+    """Test that sum() call with a list literal argument is correctly parsed."""
+    parser = Z3Parser()
+    expr = parser.parse(extract_node("sum([4, 3, 2, 1])"))
+    assert z3.eq(z3.simplify(expr), z3.IntVal(10))
+
+
+def test_parse_sum_call_with_empty_list() -> None:
+    """Test that sum() call with an empty list literal argument is correctly parsed."""
+    parser = Z3Parser()
+    expr = parser.parse(extract_node("sum([])"))
+    assert z3.eq(z3.simplify(expr), z3.IntVal(0))
+
+
+def test_reject_sum_call_with_non_list() -> None:
+    """Test that sum() call with a non-list argument raises a Z3ParseException."""
+    parser = Z3Parser()
+    with pytest.raises(Z3ParseException):
+        parser.parse(extract_node("sum(5)"))
+
+
+def test_parse_min_call_with_list_literal() -> None:
+    """Test that min() call with a list literal argument is correctly parsed."""
+    parser = Z3Parser()
+    expr = parser.parse(extract_node("min([2, 8, 5, 1])"))
+    assert z3.eq(z3.simplify(expr), z3.IntVal(1))
+
+
+def test_parse_min_call_with_multiple_args() -> None:
+    """Test that min() call with multiple numeric arguments is correctly parsed."""
+    parser = Z3Parser()
+    expr = parser.parse(extract_node("min(10.4, 3.6, 0, -3.2, 5.8)"))
+    assert z3.eq(z3.simplify(expr), z3.RealVal(-3.2))
+
+
+def test_reject_min_call_with_no_args() -> None:
+    """Test that min() call with no arguments raises a Z3ParseException."""
+    parser = Z3Parser()
+    with pytest.raises(Z3ParseException):
+        parser.parse(extract_node("min()"))
+
+
+def test_reject_min_call_with_non_numeric_arg() -> None:
+    """Test that min() call with a non-numeric argument raises a Z3ParseException."""
+    parser = Z3Parser()
+    with pytest.raises(Z3ParseException):
+        parser.parse(extract_node('min(1, 2, "not a number")'))
+
+
+def test_reject_min_call_with_non_list_single_arg() -> None:
+    """Test that min() call with a single non-list argument raises a Z3ParseException."""
+    parser = Z3Parser()
+    with pytest.raises(Z3ParseException):
+        parser.parse(extract_node("min(5)"))
+
+
+def test_parse_max_call_with_list_literal() -> None:
+    """Test that max() call with a list literal argument is correctly parsed."""
+    parser = Z3Parser()
+    expr = parser.parse(extract_node("max([2, 8, 5, 1])"))
+    assert z3.eq(z3.simplify(expr), z3.IntVal(8))
+
+
+def test_parse_max_call_with_multiple_args() -> None:
+    """Test that max() call with multiple numeric arguments is correctly parsed."""
+    parser = Z3Parser()
+    expr = parser.parse(extract_node("max(10.4, 3.6, 0, -3.2, 5.8)"))
+    assert z3.eq(z3.simplify(expr), z3.RealVal(10.4))

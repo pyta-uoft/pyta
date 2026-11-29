@@ -102,6 +102,9 @@ class Z3Parser:
 
     def apply_unary_op(self, left: z3.ExprRef, op: str) -> z3.ExprRef:
         """Apply z3 unary operation indicated by op."""
+        if op == "-" and (z3.is_int(left) or z3.is_real(left)):
+            return -left
+
         op_to_z3 = {
             "not": z3.Not,
         }
@@ -384,14 +387,34 @@ class Z3Parser:
 
     def parse_call(self, node: nodes.Call) -> Union[z3.ExprRef, list[z3.ExprRef]]:
         """
-        Convert a set(), list(), or tuple() call node into a list of z3 expressions.
-        This handles both empty and non-empty calls, including nested container expressions
+        Convert built-in Python function calls to z3 expressions.
         """
         if not isinstance(node.func, nodes.Name):
             raise Z3ParseException(f"Unsupported call target {node.func}")
-        elif node.func.name not in {"set", "list", "tuple"}:
-            raise Z3ParseException(f"Unsupported call to {node.func.name}")
-        elif not node.args:
+        # Reject calls that inlcude keyword arguments
+        if node.keywords:
+            raise Z3ParseException(f"Unsupported call with keyword arguments {node.keywords}")
+        if node.func.name in {"set", "list", "tuple"}:
+            return self.parse_container_call(node)
+        elif node.func.name == "len":
+            return self.parse_len_call(node)
+        elif node.func.name == "abs":
+            return self.parse_abs_call(node)
+        elif node.func.name == "round":
+            return self.parse_round_call(node)
+        elif node.func.name == "sum":
+            return self.parse_sum_call(node)
+        elif node.func.name in {"min", "max"}:
+            return self.parse_min_max_call(node)
+        else:
+            raise Z3ParseException(f"Unsupported built-in call {node.func.name}")
+
+    def parse_container_call(self, node: nodes.Call) -> Union[z3.ExprRef, list[z3.ExprRef]]:
+        """
+        Convert a set(), list(), or tuple() call node into a list of z3 expressions.
+        This handles both empty and non-empty calls, including nested container expressions
+        """
+        if not node.args:
             return []
         elif len(node.args) == 1:
             parsed = self.parse(node.args[0])
@@ -402,3 +425,92 @@ class Z3Parser:
             return parsed
         else:
             return [self.parse(arg) for arg in node.args]
+
+    def parse_len_call(self, node: nodes.Call) -> z3.ArithRef:
+        """
+        Convert a len() call node into a z3 expression.
+        Currently only supports strings and list literal arguments.
+        """
+        parsed = self._parse_single_arg(node)
+        if isinstance(parsed, list):  # list literal
+            return z3.IntVal(len(parsed))
+        if not z3.is_seq(parsed):
+            raise Z3ParseException(f"len() call argument must be a sequence, got {type(parsed)}")
+        return z3.Length(parsed)
+
+    def parse_abs_call(self, node: nodes.Call) -> z3.ArithRef:
+        """
+        Convert an abs() call node into a z3 expression.
+        """
+        parsed = self._parse_single_arg(node)
+        if not z3.is_int(parsed) and not z3.is_real(parsed):
+            raise Z3ParseException(
+                f"abs() call argument must be an int or real, got {type(parsed)}"
+            )
+        return z3.If(parsed >= 0, parsed, -parsed)
+
+    def parse_round_call(self, node: nodes.Call) -> z3.ArithRef:
+        """
+        Convert a round() call node into a z3 expression.
+        """
+        parsed = self._parse_single_arg(node)
+        if not z3.is_int(parsed) and not z3.is_real(parsed):
+            raise Z3ParseException(
+                f"round() call argument must be an int or real, got {type(parsed)}"
+            )
+        if z3.is_int(parsed):
+            return parsed
+        floor = z3.ToInt(parsed)
+        # Python round() rounds to the nearest even number when the fractional part is exactly 0.5
+        return z3.If(
+            parsed - floor < 0.5,
+            floor,
+            z3.If(parsed - floor > 0.5, floor + 1, z3.If(floor % 2 == 0, floor, floor + 1)),
+        )
+
+    def parse_sum_call(self, node: nodes.Call) -> z3.ArithRef:
+        """
+        Convert a sum() call node into a z3 expression.
+        Currently only supports a single argument that is a list literal.
+        """
+        parsed = self._parse_single_arg(node)
+        if not isinstance(parsed, list):
+            raise Z3ParseException(f"sum() call argument must be a list, got {type(parsed)}")
+        if not all(z3.is_int(x) or z3.is_real(x) for x in parsed):
+            raise Z3ParseException("sum() call argument must be a list of int or real values")
+        # z3.Sum([]) returns Python int 0. Wrap it in z3.IntVal
+        if not parsed:
+            return z3.IntVal(0)
+        return z3.Sum(parsed)
+
+    def parse_min_max_call(self, node: nodes.Call) -> z3.ArithRef:
+        """
+        Convert a min() or max() call node into a z3 expression.
+        Currently supports either a single list literal argument or multiple numeric arguments.
+        """
+        if len(node.args) == 1:
+            parsed = self.parse(node.args[0])
+            if not isinstance(parsed, list):
+                raise Z3ParseException(f"{node.func.name}() call argument must be a list")
+        else:
+            parsed = [self.parse(arg) for arg in node.args]
+        if not parsed:
+            raise Z3ParseException(f"{node.func.name}() call must have at least one argument")
+        if not all(z3.is_int(value) or z3.is_real(value) for value in parsed):
+            raise Z3ParseException(f"{node.func.name}() arguments must be numeric")
+
+        result = parsed[0]
+        for value in parsed[1:]:
+            if node.func.name == "min":
+                result = z3.If(result <= value, result, value)
+            else:  # max
+                result = z3.If(result >= value, result, value)
+        return result
+
+    def _parse_single_arg(self, node: nodes.Call) -> z3.ExprRef:
+        """
+        Parse a call node that takes exactly one argument and return the parsed argument.
+        """
+        if len(node.args) != 1:
+            raise Z3ParseException(f"Call takes exactly one argument, got {len(node.args)}")
+        return self.parse(node.args[0])

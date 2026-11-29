@@ -590,9 +590,9 @@ class TestSnapshotTracerComments:
             ),
             # Only the first start comment and the first end comment after it are used
             (
-                f"{END}\na = 1\n{START}\nb = 2\n{END}\nc = 3\n{START}\nd = 4\n{END}\n",
-                ("b = 2", 4),
-                {3, 4},
+                f"a = 1\n{START}\nb = 2\n{END}\nc = 3\n{START}\nd = 4\n{END}\n",
+                ("b = 2", 3),
+                {2, 3},
             ),
             # Blank lines, other comments and a semicolon in the block
             (
@@ -638,6 +638,7 @@ class TestSnapshotTracerComments:
             (f"a = 1  {START}\n{END}\n", "on a line by itself", 1),
             (f"{START}\na = 1\n", "has no matching snapshot-tracer-end", 1),
             (f"a = 1\n{END}\n", "has no matching snapshot-tracer-start", 2),
+            (f"{END}\n{START}\na = 1\n{END}\n", "has no matching snapshot-tracer-start", 1),
             # A start comment before an `else:`
             (
                 f"if True:\n    a = 1\n{START}\nelse:\n    b = 1\n{END}\n",

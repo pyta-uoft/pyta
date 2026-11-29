@@ -286,38 +286,38 @@ def _find_tracer_comments(
     Return None if there are no snapshot-tracer comments.
 
     Raise a SyntaxError pointing at the comment at fault if the start comment has no end
-    comment after it, an end comment has no start comment, or either of the two comments
-    is not on a line by itself.
+    comment after it, an end comment comes before the start comment, or either of the two
+    comments is not on a line by itself.
 
     Args:
         tokens: The tokens of the file.
         filename: The path to the file, used in error messages.
     """
-    starts: list[Token] = []
-    ends: list[Token] = []
+    start_comment: Optional[Token] = None
+    end_comment: Optional[Token] = None
     for tok in tokens.tokens:
         if tok.type == tokenize.COMMENT and (match := TRACER_COMMENT_PATTERN.fullmatch(tok.string)):
-            (starts if match.group(1) == "start" else ends).append(tok)
-    if not starts and not ends:
-        return None
+            comment_type = match.group(1)
 
-    if not starts:
-        raise _comment_error(
-            ends[0], "snapshot-tracer-end has no matching snapshot-tracer-start", filename
-        )
-    start = starts[0]
-    end = next((tok for tok in ends if tok.index > start.index), None)
-    if end is None:
-        raise _comment_error(
-            start, "snapshot-tracer-start has no matching snapshot-tracer-end", filename
-        )
+            if comment_type == "start" and start_comment is None:
+                _check_comment_on_own_line(tok, filename)
+                start_comment = tok
+            elif comment_type == "end":
+                if start_comment is None:
+                    raise _comment_error(
+                        tok, "snapshot-tracer-end has no matching snapshot-tracer-start", filename
+                    )
+                _check_comment_on_own_line(tok, filename)
+                end_comment = tok
 
-    for tok in (start, end):
-        if tok.line[: tok.start[1]].strip():
-            raise _comment_error(
-                tok, "a snapshot-tracer comment must be on a line by itself", filename
-            )
-    return start, end
+            if start_comment is not None and end_comment is not None:
+                return start_comment, end_comment
+
+    if start_comment is not None:
+        raise _comment_error(
+            start_comment, "snapshot-tracer-start has no matching snapshot-tracer-end", filename
+        )
+    return None
 
 
 def _wrap_module_in_tracer(tree: ast.Module) -> Optional[ast.With]:
@@ -446,6 +446,18 @@ def _comment_error(tok: Token, msg: str, filename: str) -> SyntaxError:
     """
     line, col = tok.start
     return SyntaxError(msg, (filename, line, col + 1, tok.line))
+
+
+def _check_comment_on_own_line(tok: Token, filename: str) -> None:
+    """Raise a SyntaxError pointing at the comment token tok if there is code before it on
+    its line.
+
+    Args:
+        tok: The comment token to check.
+        filename: The path to the file, used in the error.
+    """
+    if tok.line[: tok.start[1]].strip():
+        raise _comment_error(tok, "a snapshot-tracer comment must be on a line by itself", filename)
 
 
 def _build_with_tracer_statement(body: list[ast.stmt], lineno: int, col_offset: int) -> ast.With:

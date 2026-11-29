@@ -405,7 +405,7 @@ def _wrap_marked_block_in_tracer(
 
     # The start comment must be directly followed by a statement
     assert tokens.tree is not None  # parse=True always builds the tree
-    location = _find_statement_starts(tokens.tree).get(code[0].index)
+    location = _find_statement_location(tokens.tree, code[0])
     if location is None:
         raise _comment_error(
             start, "snapshot-tracer-start must be directly followed by a statement", filename
@@ -475,14 +475,16 @@ def _build_with_tracer_statement(body: list[ast.stmt], lineno: int, col_offset: 
     )
 
 
-def _find_statement_starts(tree: ast.AST) -> dict[int, tuple[list[ast.stmt], int]]:
-    """Return a mapping from the index of each statement's first token (including any
-    decorators) to the list of statements holding it and its index in that list.
+def _find_statement_location(tree: ast.AST, tok: Token) -> Optional[tuple[list[ast.stmt], int]]:
+    """Return the list of statements holding the statement whose first token (including any
+    decorators) is tok, along with that statement's index in the list.
+
+    Return None if no statement starts at tok.
 
     Args:
         tree: A tree parsed by asttokens, so each statement has a first_token.
+        tok: The token the statement should start at.
     """
-    starts = {}
     # Visit every node in the tree
     for node in ast.walk(tree):
         # Blocks of statements are stored in these fields on AST nodes
@@ -490,5 +492,6 @@ def _find_statement_starts(tree: ast.AST) -> dict[int, tuple[list[ast.stmt], int
             stmts = getattr(node, field, None)
             if isinstance(stmts, list):
                 for index, stmt in enumerate(stmts):
-                    starts[stmt.first_token.index] = (stmts, index)  # type: ignore[attr-defined]
-    return starts
+                    if stmt.first_token.index == tok.index:  # type: ignore[attr-defined]
+                        return stmts, index
+    return None

@@ -520,7 +520,7 @@ The `--include-frames`, `--exclude-frames` and `--exclude-vars` options take com
 
 ### Tracing part of a file
 
-To trace only some of the code, mark it with a `# pyta: snapshot-tracer-start` comment and a `# pyta: snapshot-tracer-end` comment. `run_with_snapshot_tracer` and the `trace` subcommand then run the file as if only the statements between the comments were inside a `with SnapshotTracer(...)` block:
+To trace only some of the code, mark it with a `# pyta: snapshot-tracer-start` comment and a `# pyta: snapshot-tracer-end` comment. Only one block of code can be traced this way. The first start comment and the first end comment after it mark the block, and any other `snapshot-tracer` comments are ignored. `run_with_snapshot_tracer` and the `trace` subcommand then run the file as if only the statements between the comments were inside a `with SnapshotTracer(...)` block:
 
 ```python
 # demo.py
@@ -544,7 +544,7 @@ The code between the comments is indented under a `with` statement, so the comme
 
 If a comment breaks one of these rules, or is missing its matching start or end comment, a `SyntaxError` is raised that points to that comment.
 
-If there is no code between the comments, the file runs without tracing anything. If there is more than one pair of comments, only the first start comment and the first end comment after it are used, and any other `snapshot-tracer` comments are ignored.
+If there is no code between the comments, the file runs without tracing anything.
 
 ### API
 

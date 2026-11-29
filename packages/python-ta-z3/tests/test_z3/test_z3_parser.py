@@ -99,6 +99,9 @@ def test_apply_mod_floordiv_reject_non_ints(left, right) -> None:
         ("python[:-10:1]", ""),
         ("python[10::1]", ""),
         ("python[:10:1]", "python"),
+        ("python[1:5:2]", "yh"),
+        ("python[:5:4]", "po"),
+        ("python[2:6:3]", "tn"),
     ],
 )
 def test_parse_subscript_op_with_negative_indexes(source, expected) -> None:

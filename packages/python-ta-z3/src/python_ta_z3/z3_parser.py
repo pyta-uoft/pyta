@@ -301,21 +301,62 @@ class Z3Parser:
         else:
             return None
 
-    def _parse_string_index(
-        self, node: nodes.NodeNG, value: z3.SeqRef
-    ) -> Optional[Union[int, float, z3.ArithRef]]:
+    def _parse_string_index(self, node: nodes.NodeNG, value: z3.SeqRef) -> Optional[z3.ArithRef]:
         """
-        Parse a numeric index for a string.
+        Parse a numeric index for a string, returning None if the index is not an integer.
         Negative indexes are translated to their positive equivalent.
         """
         index = self._parse_number_literal(node)
-        if isinstance(index, int) and index < 0:
+        if not isinstance(index, int):
+            return None
+        if index < 0:
             return z3.Length(value) + index
-        return index
+        return z3.IntVal(index)
 
-    def _clamp_slice_lower_bound(self, index: Union[int, z3.ArithRef]) -> z3.ArithRef:
-        """Clamp a negative lower bound to zero for string slicing."""
-        return z3.If(index < 0, 0, index)
+    def _parse_slice_lower_bound(
+        self, node: Optional[nodes.NodeNG], value: z3.SeqRef
+    ) -> Optional[z3.ArithRef]:
+        """
+        Parse a slice lower bound, using zero when the bound is omitted.
+        If the bound is negative, it gets clamped to zero.
+        """
+        if node is None:
+            return z3.IntVal(0)
+
+        index = self._parse_string_index(node, value)
+        return None if index is None else z3.If(index < 0, 0, index)
+
+    def _parse_slice_upper_bound(
+        self, node: Optional[nodes.NodeNG], value: z3.SeqRef
+    ) -> Optional[z3.ArithRef]:
+        """Parse a slice upper bound, using the string length when it is omitted."""
+        if node is None:
+            return z3.Length(value)
+        return self._parse_string_index(node, value)
+
+    def _parse_string_slice(self, slice_node: nodes.Slice, value: z3.SeqRef) -> z3.ExprRef:
+        """Convert a string slice into a Z3 expression."""
+        step = 1 if slice_node.step is None else self._parse_number_literal(slice_node.step)
+        if not isinstance(step, int) or step == 0:
+            raise Z3ParseException(f"Invalid string slice step {step}")
+
+        if step == 1:
+            lower = self._parse_slice_lower_bound(slice_node.lower, value)
+            upper = self._parse_slice_upper_bound(slice_node.upper, value)
+            if lower is None or upper is None:
+                raise Z3ParseException(f"Invalid slicing indexes {lower}, {upper}, {step}")
+            return z3.SubString(value, lower, upper - lower)
+
+        lower = 0 if slice_node.lower is None else self._parse_number_literal(slice_node.lower)
+        upper = None if slice_node.upper is None else self._parse_number_literal(slice_node.upper)
+        if not isinstance(lower, int) or not isinstance(upper, int) or lower < 0 or upper < 0:
+            raise Z3ParseException(
+                "Unable to convert a slicing operation with a non-unit step length "
+                "and indeterminate bounds"
+            )
+
+        substrings = [z3.SubString(value, i, 1) for i in range(lower, upper, step)]
+        return z3.Concat(*substrings) if substrings else z3.StringVal("")
 
     def parse_subscript_op(self, node: nodes.Subscript) -> z3.ExprRef:
         """
@@ -329,41 +370,15 @@ class Z3Parser:
         if not z3.is_seq(value):
             raise Z3ParseException(f"Unhandled subscript operand type {value}")
 
-        # handle indexing
-        index = self._parse_string_index(slice, value)
-        if isinstance(index, (int, z3.ArithRef)):
-            self.parsing_constraints.append(z3.And(index >= 0, index < z3.Length(value)))
-            return z3.SubString(value, index, 1)
-
         # handle slicing
         if isinstance(slice, nodes.Slice):
-            lower = 0 if slice.lower is None else self._parse_string_index(slice.lower, value)
-            upper = (
-                z3.Length(value)
-                if slice.upper is None
-                else self._parse_string_index(slice.upper, value)
-            )
-            step = 1 if slice.step is None else self._parse_number_literal(slice.step)
+            return self._parse_string_slice(slice, value)
 
-            if not (
-                isinstance(lower, (int, z3.ArithRef))
-                and isinstance(upper, (int, z3.ArithRef))
-                and isinstance(step, int)
-            ):
-                raise Z3ParseException(f"Invalid slicing indexes {lower}, {upper}, {step}")
-
-            if step == 1:
-                if slice.lower is not None:
-                    lower = self._clamp_slice_lower_bound(lower)
-                return z3.SubString(value, lower, upper - lower)
-
-            # unhandled case: the upper bound is indeterminant
-            if step != 1 and upper == z3.Length(value):
-                raise Z3ParseException(
-                    "Unable to convert a slicing operation with a non-unit step length and an indeterminant upper bound"
-                )
-
-            return z3.Concat(*(z3.SubString(value, i, 1) for i in range(lower, upper, step)))
+        # handle indexing
+        index = self._parse_string_index(slice, value)
+        if index is not None:
+            self.parsing_constraints.append(z3.And(index >= 0, index < z3.Length(value)))
+            return z3.SubString(value, index, 1)
 
         raise Z3ParseException(f"Unhandled subscript operator type {slice}")
 

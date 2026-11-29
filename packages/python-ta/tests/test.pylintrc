@@ -131,6 +131,9 @@ pycodestyle-ignore =
     E703,  # pylint W0301
     E711,  # pylint C0121
     E712,  # pylint C0121
+    E713,  # pylint C0117
+    E714,  # pylint C0117
+    E721,  # pylint C0123
     E722,  # pylint W0702
     W291,  # pylint C0303
     W292,  # pylint C0304

@@ -9,7 +9,7 @@ authors = [
 requires-python = ">=3.10"
 dependencies = [
     "astroid ~= 4.3.4",
-    "z3-solver ~= 5.3.1",
+    "z3-solver>=5.3.1,<5.5.0",
 ]
 
 [dependency-groups]

@@ -1,1 +1,1 @@
-["he" "llo"]  # Error on this line
+greetings = ["hello" "goodbye"]  # Error on this line

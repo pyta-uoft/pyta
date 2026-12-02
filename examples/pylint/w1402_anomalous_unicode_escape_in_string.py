@@ -1,1 +1,1 @@
-print(b'\u{0}'.format('0394'))  # Error on this line
+print(b"\u0394")  # Error on this line

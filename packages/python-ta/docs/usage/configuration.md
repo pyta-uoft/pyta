@@ -186,8 +186,8 @@ The following options are used to configure the behaviour of specific checks.
 A list of [pycodestyle error codes](https://pycodestyle.pycqa.org/en/latest/intro.html#error-codes) to disable when running the **pep8-errors** check.
 By default, the following pycodestyle error codes are ignored, largely due to overlap with existing pylint checks.
 
-- E111, E112, E113, E114, E117, E401, E402, E501, E701, E702, E703, E711, E712, E722, E741, E742,
-  E743, E901, W291, W292, W293, W391, W503, W605
+- E111, E112, E113, E114, E117, E401, E402, E501, E701, E702, E703, E711, E712, E713, E714, E721,
+  E722, E741, E742, E743, E901, W291, W292, W293, W391, W503, W605
 
 ### `allowed-io`
 

@@ -9,6 +9,9 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### ✨ Enhancements
 
+- Added handling in `Z3Parser.apply_unary_op` for unary operation `-`
+- Extended `Z3Parser.parse_call` to support parsing for the `len()`, `abs()`, `round()`, `sum()`, `min()`, and `max()` Python built-in functions
+
 ### 💫 New checkers
 
 ### 🐛 Bug fixes

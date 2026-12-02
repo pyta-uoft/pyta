@@ -1,3 +1,3 @@
-t = (1, 2, 3, 4)
+numbers = (1, 2, 3, 4)
 
-a, b, c = t  # Error on this line
+one, two, three = numbers  # Error on this line

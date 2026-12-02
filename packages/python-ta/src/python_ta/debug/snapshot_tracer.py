@@ -12,7 +12,7 @@ import sys
 import tokenize
 import warnings
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Callable, Optional
+from typing import TYPE_CHECKING, Any, Callable, Optional, cast
 
 import asttokens
 from asttokens.util import Token
@@ -256,8 +256,8 @@ def run_with_snapshot_tracer(path: str, **kwargs: Any) -> SnapshotTracer:
         source = f.read()
 
     tokens = asttokens.ASTTokens(source, parse=True, filename=path)
-    tree = tokens.tree
-    assert isinstance(tree, ast.Module)  # parse=True always builds the module tree
+    # Cast for mypy: tokens.tree is typed Optional[Module], but parse=True always builds it
+    tree = cast(ast.Module, tokens.tree)
 
     markers = _find_tracer_comments(tokens, path)
     if markers is not None:
@@ -404,8 +404,9 @@ def _wrap_marked_block_in_tracer(
         return None
 
     # The start comment must be directly followed by a statement
-    assert tokens.tree is not None  # parse=True always builds the tree
-    location = _find_statement_location(tokens.tree, code[0])
+    # Cast for mypy: tokens.tree is typed Optional[Module], but parse=True always builds it
+    tree = cast(ast.Module, tokens.tree)
+    location = _find_statement_location(tree, code[0])
     if location is None:
         raise _comment_error(
             start, "snapshot-tracer-start must be directly followed by a statement", filename

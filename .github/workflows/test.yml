@@ -16,6 +16,17 @@ jobs:
         env:
           SKIP: no-commit-to-branch
 
+  # Check that python-ta and python-ta-z3 have the same version, and that python-ta's z3 extra
+  # pins that version of python-ta-z3
+  release-metadata:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+      - name: Check release metadata
+        run: uv run scripts/release.py check
+
   test:
     runs-on: ubuntu-latest
     strategy:

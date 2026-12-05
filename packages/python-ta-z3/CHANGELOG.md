@@ -27,6 +27,7 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Upgraded `z3` version to 5.3.x
 - Updated to astroid v4.3
 - Modified `Z3Parser.apply_name` to set initial variable names as `<name>!0` to align with variable versioning in `Z3Environment`
+- Added GPL-3.0-only license metadata to match the project `LICENSE` file, and included the `LICENSE` file in distributions.
 
 ## [2.13.1] - 2026-08-13
 

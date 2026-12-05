@@ -1,3 +1,5 @@
+from typing import Any, Optional
+
 try:
     from .cfg_generator import generate_cfg
 except ModuleNotFoundError:

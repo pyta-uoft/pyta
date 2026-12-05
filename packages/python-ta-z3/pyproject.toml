@@ -3,6 +3,8 @@ name = "python-ta-z3"
 version = "2.13.1"
 description = "Z3 solver integration for PythonTA"
 readme = "README.md"
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
 authors = [
     {name = "David Liu", email = "david@cs.toronto.edu"},
 ]

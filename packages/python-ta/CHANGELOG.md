@@ -78,6 +78,7 @@ list only contains the Pylint checkers enabled by default in PythonTA.
 - Fixed `test_user_config_file_no_default` and `test_user_config_toml_file_no_default` failing with pylint 4.1.4 by reading an empty config file in the expected linter.
 - Added per-example PythonTA configurations in `test_examples.py`.
 - Disabled pycodestyle checks E713, E714, and E721 because they duplicate Pylint checks C0117 and C0123.
+- Added a `minimal-install` CI job that runs `python_ta` on an example file using an install of `python-ta` without optional dependencies.
 
 ## [2.13.1] - 2026-08-12
 

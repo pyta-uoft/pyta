@@ -83,6 +83,8 @@ list only contains the Pylint checkers enabled by default in PythonTA.
 - Disabled pycodestyle checks E713, E714, and E721 because they duplicate Pylint checks C0117 and C0123.
 - Added a `minimal-install` CI job that runs `python_ta` on an example file using an install of `python-ta` without optional dependencies.
 - Changed the package license metadata from MIT to GPL-3.0-only to match the project `LICENSE` file, and included the `LICENSE` file in distributions.
+- Added `scripts/release.py`, which prepares a release (updating versions, changelogs, `CITATION.cff`, and `uv.lock`, and optionally opening the release pull request), and a `release-metadata` CI job that checks that the versions of `python-ta` and `python-ta-z3` are in sync.
+- Removed the `commit` field from `CITATION.cff`, as it can only be known after a release is tagged.
 
 ## [2.13.1] - 2026-08-12
 

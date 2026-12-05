@@ -16,6 +16,19 @@ jobs:
         env:
           SKIP: no-commit-to-branch
 
+  # Check that python-ta and python-ta-z3 have the same version, and that python-ta's z3 extra
+  # pins that version of python-ta-z3
+  release-metadata:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v7
+        with:
+          python-version: 3.14
+      - name: Check release metadata
+        run: python scripts/release.py check
+
   test:
     runs-on: ubuntu-latest
     strategy:

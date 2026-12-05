@@ -22,12 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Set up Python 3.14
-        uses: actions/setup-python@v7
-        with:
-          python-version: 3.14
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10
       - name: Check release metadata
-        run: python scripts/release.py check
+        run: uv run scripts/release.py check
 
   test:
     runs-on: ubuntu-latest

@@ -4,24 +4,28 @@ Release tooling for the python-ta and python-ta-z3 packages.
 Usage (from the repository root):
 
 - Prepare a release by updating the release metadata in the working tree:
-    python scripts/release.py prepare 2.14.0
+    uv run scripts/release.py prepare 2.14.0
 
 - Prepare a release and open a pull request (requires clean working tree and GitHub CLI):
-    python scripts/release.py prepare 2.14.0 --pr
+    uv run scripts/release.py prepare 2.14.0 --pr
 
 - Check that the release metadata is consistent (run in CI):
 
-    python scripts/release.py check
+    uv run scripts/release.py check
 """
 
 from __future__ import annotations
 
-import argparse
 import datetime
 import re
 import subprocess
-import sys
 from pathlib import Path
+from typing import Optional
+
+import click
+import toml
+from packaging.requirements import Requirement
+from packaging.version import InvalidVersion, Version
 
 ROOT = Path(__file__).resolve().parents[1]
 PYTHON_TA_PYPROJECT = ROOT / "packages/python-ta/pyproject.toml"
@@ -31,11 +35,8 @@ PYTHON_TA_Z3_CHANGELOG = ROOT / "packages/python-ta-z3/CHANGELOG.md"
 CITATION = ROOT / "CITATION.cff"
 PR_TEMPLATE = ROOT / ".github/PULL_REQUEST_TEMPLATE.md"
 
-# The first `version = "..."` line, which is in the [project] table at the top of each pyproject.toml
-VERSION_PATTERN = re.compile(r'^version = "([^"]+)"$', re.MULTILINE)
 # The exact python-ta-z3 version pinned in python-ta's z3 extra
 Z3_PIN_PATTERN = re.compile(r'("python-ta-z3\s*==\s*)([^"]+)(")')
-RELEASE_VERSION_PATTERN = re.compile(r"\d+\.\d+\.\d+")
 
 UNRELEASED_HEADING = "## Unreleased"
 UNRELEASED_TEMPLATE = """## Unreleased
@@ -51,26 +52,26 @@ UNRELEASED_TEMPLATE = """## Unreleased
 """
 
 
-class ReleaseError(Exception):
+class ReleaseError(click.ClickException):
     """Raised when the release metadata is inconsistent or a release can't be prepared."""
 
 
 def read_version(pyproject: Path) -> str:
     """Return the package version declared in the given pyproject.toml."""
-    match = VERSION_PATTERN.search(pyproject.read_text(encoding="utf-8"))
-    if match is None:
-        raise ReleaseError(f"No version found in {pyproject.relative_to(ROOT)}")
-    return match.group(1)
+    return toml.load(pyproject)["project"]["version"]
 
 
-def read_z3_pin() -> str:
-    """Return the python-ta-z3 version pinned in python-ta's z3 extra."""
-    match = Z3_PIN_PATTERN.search(PYTHON_TA_PYPROJECT.read_text(encoding="utf-8"))
-    if match is None:
-        raise ReleaseError(
-            f'No "python-ta-z3 == ..." pin found in {PYTHON_TA_PYPROJECT.relative_to(ROOT)}'
-        )
-    return match.group(2)
+def read_z3_pin() -> Optional[str]:
+    """Return the python-ta-z3 version pinned with == in python-ta's z3 extra, or None if
+    python-ta-z3 isn't pinned to exactly one version.
+    """
+    z3_extra = toml.load(PYTHON_TA_PYPROJECT)["project"]["optional-dependencies"]["z3"]
+    for requirement in map(Requirement, z3_extra):
+        if requirement.name == "python-ta-z3":
+            specifiers = list(requirement.specifier)
+            if len(specifiers) == 1 and specifiers[0].operator == "==":
+                return specifiers[0].version
+    return None
 
 
 def check() -> list[str]:
@@ -85,7 +86,9 @@ def check() -> list[str]:
             f"python-ta-z3 version ({python_ta_z3_version}) does not match "
             f"python-ta version ({python_ta_version})"
         )
-    if z3_pin != python_ta_z3_version:
+    if z3_pin is None:
+        problems.append('python-ta\'s z3 extra does not pin "python-ta-z3 == <version>"')
+    elif z3_pin != python_ta_z3_version:
         problems.append(
             f"python-ta's z3 extra pins python-ta-z3 == {z3_pin}, but the python-ta-z3 "
             f"version is {python_ta_z3_version}"
@@ -139,20 +142,18 @@ def release_changelog(text: str, version: str, date: str, name: str) -> tuple[st
     )
 
 
-def version_tuple(version: str) -> tuple[int, ...]:
-    """Return the leading release numbers of the given version, e.g. (2, 13, 0) for 2.13.0.dev."""
-    match = re.match(r"\d+(\.\d+)*", version)
-    return tuple(int(part) for part in match.group(0).split(".")) if match else ()
-
-
 def validate_new_version(version: str) -> None:
     """Raise a ReleaseError if the given version can't be released."""
-    if not RELEASE_VERSION_PATTERN.fullmatch(version):
+    try:
+        new = Version(version)
+    except InvalidVersion:
+        new = None
+    # Only allow final releases written in their normalized X.Y.Z form
+    if new is None or version != new.base_version or len(new.release) != 3:
         raise ReleaseError(f"Version must have the form X.Y.Z, got {version!r}")
 
     current = read_version(PYTHON_TA_PYPROJECT)
-    is_dev_of_new = current != version and version_tuple(current) == version_tuple(version)
-    if version_tuple(version) <= version_tuple(current) and not is_dev_of_new:
+    if new <= Version(current):
         raise ReleaseError(f"Version {version} is not newer than the current version {current}")
 
     if run(["git", "tag", "--list", f"v{version}"], capture=True).strip():
@@ -188,12 +189,10 @@ def prepare(version: str, date: str) -> None:
 
     # 1. Set the version of both packages, and the python-ta-z3 version pinned in python-ta's
     #    z3 extra
-    for pyproject in (PYTHON_TA_PYPROJECT, PYTHON_TA_Z3_PYPROJECT):
-        text = pyproject.read_text(encoding="utf-8")
-        text = VERSION_PATTERN.sub(f'version = "{version}"', text, count=1)
-        if pyproject == PYTHON_TA_PYPROJECT:
-            text = Z3_PIN_PATTERN.sub(rf"\g<1>{version}\g<3>", text, count=1)
-        write(pyproject, text)
+    for package in ("python-ta", "python-ta-z3"):
+        run(["uv", "version", "--package", package, version, "--frozen"], capture=True)
+    pyproject = PYTHON_TA_PYPROJECT.read_text(encoding="utf-8")
+    write(PYTHON_TA_PYPROJECT, Z3_PIN_PATTERN.sub(rf"\g<1>{version}\g<3>", pyproject, count=1))
 
     # 2. Release the "Unreleased" section of both changelogs, and add a new empty one
     for changelog, text in changelogs.items():
@@ -241,7 +240,7 @@ def pr_body(version: str) -> str:
     template = PR_TEMPLATE.read_text(encoding="utf-8")
     description = (
         f"This PR is the release for v{version}. It was generated by "
-        f"`python scripts/release.py prepare {version} --pr`, and:\n\n"
+        f"`uv run scripts/release.py prepare {version} --pr`, and:\n\n"
         f"- Sets the version of `python-ta` and `python-ta-z3` (and the `python-ta-z3` pin in "
         f"`python-ta`'s `z3` extra) to {version}\n"
         f"- Moves the Unreleased changelog entries of both packages into a {version} section\n"
@@ -270,52 +269,47 @@ def run(args: list[str], capture: bool = False) -> str:
     return result.stdout if capture else ""
 
 
-def main() -> int:
-    """Run the command given on the command line, returning a shell exit status."""
-    parser = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    )
-    subparsers = parser.add_subparsers(dest="command", required=True)
-    subparsers.add_parser("check", help="check that the release metadata is consistent")
-    prepare_parser = subparsers.add_parser("prepare", help="prepare a release")
-    prepare_parser.add_argument("version", help="the version to release, e.g. 2.14.0")
-    prepare_parser.add_argument(
-        "--date",
-        default=datetime.date.today().isoformat(),
-        help="the release date for the changelogs and CITATION.cff (default: today)",
-    )
-    prepare_parser.add_argument(
-        "--pr",
-        action="store_true",
-        help="prepare the release on a new release-vX.Y.Z branch, then commit, push, and open "
-        "a pull request",
-    )
-    args = parser.parse_args()
+@click.group()
+def main() -> None:
+    """Release tooling for the python-ta and python-ta-z3 packages."""
 
-    try:
-        if args.command == "check":
-            problems = check()
-            for problem in problems:
-                print(f"error: {problem}", file=sys.stderr)
-            if not problems:
-                print("Release metadata is consistent.")
-            return 1 if problems else 0
 
-        if args.pr:
-            if run(["git", "status", "--porcelain", "--untracked-files=no"], capture=True).strip():
-                raise ReleaseError("--pr requires a working tree with no uncommitted changes")
-            validate_new_version(args.version)
-            run(["git", "switch", "-c", f"release-v{args.version}"])
-        prepare(args.version, args.date)
-        if args.pr:
-            open_pull_request(args.version)
-        else:
-            print(f"Prepared release v{args.version}. Review the changes with `git diff`.")
-        return 0
-    except ReleaseError as e:
-        print(f"error: {e}", file=sys.stderr)
-        return 1
+@main.command("check")
+def check_command() -> None:
+    """Check that the release metadata is consistent."""
+    problems = check()
+    if problems:
+        raise ReleaseError("\n".join(problems))
+    click.echo("Release metadata is consistent.")
+
+
+@main.command("prepare")
+@click.argument("version")
+@click.option(
+    "--date",
+    default=lambda: datetime.date.today().isoformat(),
+    show_default="today",
+    help="The release date for the changelogs and CITATION.cff.",
+)
+@click.option(
+    "--pr",
+    is_flag=True,
+    help="Prepare the release on a new release-vX.Y.Z branch, then commit, push, and open a "
+    "pull request.",
+)
+def prepare_command(version: str, date: str, pr: bool) -> None:
+    """Prepare a release of VERSION, such as 2.14.0."""
+    if pr:
+        if run(["git", "status", "--porcelain", "--untracked-files=no"], capture=True).strip():
+            raise ReleaseError("--pr requires a working tree with no uncommitted changes")
+        validate_new_version(version)
+        run(["git", "switch", "-c", f"release-v{version}"])
+    prepare(version, date)
+    if pr:
+        open_pull_request(version)
+    else:
+        click.echo(f"Prepared release v{version}. Review the changes with `git diff`.")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

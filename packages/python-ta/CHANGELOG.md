@@ -35,7 +35,7 @@ Pylint checkers v4.1:
 - `using-comprehension-unpacking-in-unsupported-version`
 
 For more information on these checkers, please see the
-[Pylint release notes](http://pylint.pycqa.org/en/latest/whatsnew/index.html). Note that the above
+[Pylint release notes](https://pylint.pycqa.org/en/latest/whatsnew/index.html). Note that the above
 list only contains the Pylint checkers enabled by default in PythonTA.
 
 ### 🐛 Bug fixes
@@ -68,6 +68,8 @@ list only contains the Pylint checkers enabled by default in PythonTA.
 - Modified `python_ta.contracts` module to catch only documented `compile` exceptions
 - Added Python 3.15 to the CI test matrix
 - Updated to pylint v4.1 and astroid v4.3
+- Widened the `mypy` requirement from `~= 1.13` to `>= 1.13, < 3.0` to support mypy v2
+- Moved the `HELP_URL` constant from `python_ta` to `python_ta.util.documentation`
 - Updated the PythonTA message for `chained-comparison` (R1716) to include pylint's suggested simplification
 - Added `.gitattributes` to normalize line endings to LF
 - Edited tests in `test_z3_parser.py` to prevent deprecation warnings

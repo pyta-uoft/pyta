@@ -27,7 +27,9 @@ jobs:
         with:
           python-version: 3.14
       - name: Check release metadata
-        run: python scripts/release.py check
+        run: |
+          pip install packaging
+          python scripts/release.py check
 
   test:
     runs-on: ubuntu-latest

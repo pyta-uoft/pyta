@@ -169,11 +169,14 @@ def prepare(version: str, date: str) -> None:
     - Sets the version and release date in CITATION.cff.
     - Runs `uv lock` to update uv.lock.
     """
+    # Check that the current release metadata and the new version are valid
     problems = check()
     if problems:
         raise ReleaseError("Fix the release metadata first:\n  " + "\n  ".join(problems))
     validate_new_version(version)
 
+    # Compute the released changelogs before writing any files, so that a changelog error
+    # leaves the working tree unchanged
     changelogs = {}
     for changelog in (PYTHON_TA_CHANGELOG, PYTHON_TA_Z3_CHANGELOG):
         name = str(changelog.relative_to(ROOT))
@@ -183,6 +186,8 @@ def prepare(version: str, date: str) -> None:
         if changelog == PYTHON_TA_CHANGELOG and not has_changes:
             raise ReleaseError(f"{name} has no changes in its Unreleased section")
 
+    # 1. Set the version of both packages, and the python-ta-z3 version pinned in python-ta's
+    #    z3 extra
     for pyproject in (PYTHON_TA_PYPROJECT, PYTHON_TA_Z3_PYPROJECT):
         text = pyproject.read_text(encoding="utf-8")
         text = VERSION_PATTERN.sub(f'version = "{version}"', text, count=1)
@@ -190,9 +195,11 @@ def prepare(version: str, date: str) -> None:
             text = Z3_PIN_PATTERN.sub(rf"\g<1>{version}\g<3>", text, count=1)
         write(pyproject, text)
 
+    # 2. Release the "Unreleased" section of both changelogs, and add a new empty one
     for changelog, text in changelogs.items():
         write(changelog, text)
 
+    # 3. Set the version and release date in CITATION.cff
     citation = CITATION.read_text(encoding="utf-8")
     citation = re.sub(r"^version: .*$", f"version: {version}", citation, count=1, flags=re.M)
     citation = re.sub(
@@ -200,8 +207,10 @@ def prepare(version: str, date: str) -> None:
     )
     write(CITATION, citation)
 
+    # 4. Update uv.lock with the new package versions
     run(["uv", "lock"])
 
+    # Check that the updated release metadata is consistent
     problems = check()
     if problems:
         raise ReleaseError(

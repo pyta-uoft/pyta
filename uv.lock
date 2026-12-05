@@ -2108,7 +2108,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "astroid", specifier = "~=4.3.4" },
-    { name = "z3-solver", specifier = "~=5.3.1" },
+    { name = "z3-solver", specifier = "~=5.4.2" },
 ]
 
 [package.metadata.requires-dev]
@@ -2899,17 +2899,16 @@ wheels = [
 
 [[package]]
 name = "z3-solver"
-version = "5.3.1.0"
+version = "5.4.2.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/95/e1/153dadafb44e67feaffde028d7ec337e7aabadaad40eff450cf29ca9b4b9/z3_solver-5.3.1.0.tar.gz", hash = "sha256:efa420092193e1e65f90fedb0905e230deb1673634e0c66cccf4aab14d533473", size = 5870439, upload-time = "2026-10-15T21:27:26.828Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/14/9a/df7844307c81519bdb8ee3f3cd54c2620ce4a41910f415877f6b30226b3c/z3_solver-5.4.2.0.tar.gz", hash = "sha256:4579c22d334a85836ee06c5347c75334d7d5d7818f6fd47e003b4e406dec76c2", size = 6408809, upload-time = "2026-12-03T21:01:21.275Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c8/cd/4be9cece79a8021a84bd2ce544c24331d86269876fc44054c48816ce8b7c/z3_solver-5.3.1.0-py3-none-macosx_13_0_arm64.whl", hash = "sha256:e3c1e50f79771028b3d6e9b6dc5751fda6a66c0efacec3364daf0c77d44c6405", size = 43822845, upload-time = "2026-10-15T21:26:58.183Z" },
-    { url = "https://files.pythonhosted.org/packages/6c/21/66d085d43c7dcddb11cc079aab7971fb3755d0f7a5510627a1606fb771a3/z3_solver-5.3.1.0-py3-none-macosx_13_0_x86_64.whl", hash = "sha256:a87367bde86781443086a65d0dbaa8cfbd1d7b3947ff738cde493f40d308d549", size = 47246661, upload-time = "2026-10-15T21:27:02.202Z" },
-    { url = "https://files.pythonhosted.org/packages/e9/ed/c327d486ef65228c367ef0f5c306abb3c805538c75db99600f68714ebb46/z3_solver-5.3.1.0-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:3e2e00bc80e776849d917daa194f33759ffa61d6528a859cfc4923ee3277a386", size = 36561071, upload-time = "2026-10-15T21:27:05.797Z" },
-    { url = "https://files.pythonhosted.org/packages/ca/dd/801aa58027558e8b9de4a2589c42ae6e4108e4db54ac8e373b77a8abe1db/z3_solver-5.3.1.0-py3-none-manylinux_2_38_aarch64.whl", hash = "sha256:bc94072c6117954a4ecbc809967df062e373cb203eaa901d05247b2c058fd4f7", size = 31104906, upload-time = "2026-10-15T21:27:10.083Z" },
-    { url = "https://files.pythonhosted.org/packages/bd/16/ce3ecd0384af50917c9dd2eef9ff76f9ffd3738f05e34fe0823b9a3c3a10/z3_solver-5.3.1.0-py3-none-manylinux_2_38_riscv64.whl", hash = "sha256:054f9213548ccfc96026b9d806b680d473b6ec0d78ebeb82a47b5befdeaaa2cc", size = 31883626, upload-time = "2026-10-15T21:27:14.017Z" },
-    { url = "https://files.pythonhosted.org/packages/7b/05/574cc7c432cbd8dd2f29fce6dbe0dffc3dc34d48ec73723de44dc3905489/z3_solver-5.3.1.0-py3-none-pyemscripten_2026_0_wasm32.whl", hash = "sha256:62143abf1f1f94e9b1c173db60b2f6b747f4b0780da81f4b05342bdef006bf90", size = 6525334, upload-time = "2026-10-15T21:48:09.687Z" },
-    { url = "https://files.pythonhosted.org/packages/26/8a/9441aaf33f2b226e97ef0b1397cc913d8b97e3a6009c21c960db52db9407/z3_solver-5.3.1.0-py3-none-win32.whl", hash = "sha256:46fbd5db984c306b0132e44e022b2bfa6833374363b7731ad825d55e17a6547f", size = 14632331, upload-time = "2026-10-15T21:27:17.366Z" },
-    { url = "https://files.pythonhosted.org/packages/b2/f0/e8bb32e61c8c4dfd91110f6862d29f92916f5a0b8ce68e6fd12f8b94aead/z3_solver-5.3.1.0-py3-none-win_amd64.whl", hash = "sha256:10829bb3b44510fd3f49ada06bf24ffee2f0064228927f22a6e6821216bd8e67", size = 23924644, upload-time = "2026-10-15T21:27:20.907Z" },
-    { url = "https://files.pythonhosted.org/packages/8a/f3/b6dbf32930c6b67677c99de15be7812a5f147b35e84e2ea05d27b1e06a52/z3_solver-5.3.1.0-py3-none-win_arm64.whl", hash = "sha256:7261c7c9d78a14a8325c6ee9c5f98b1e19442b97538d0ca7234ab26781e708bd", size = 16966417, upload-time = "2026-10-15T21:27:24.146Z" },
+    { url = "https://files.pythonhosted.org/packages/ab/17/5ee5ac7ab5e762b5ba8918ec58551dbe5b23fa633bd90ce6655ce5cb5f87/z3_solver-5.4.2.0-py3-none-macosx_13_0_arm64.whl", hash = "sha256:46e32cde9f852ffea1fe08b23f2e5e85b345a6732d755bcfdf1cde02d3f687b6", size = 45905241, upload-time = "2026-12-03T21:00:58.155Z" },
+    { url = "https://files.pythonhosted.org/packages/1b/32/d7a72321a2580ac68179ce8c64c0983c7d15d899c0c6f9df42f621d47327/z3_solver-5.4.2.0-py3-none-macosx_13_0_x86_64.whl", hash = "sha256:28e1883a17459f9f214006642425fbe6df4dc67d7137e5b43477684017815e48", size = 49642613, upload-time = "2026-12-03T21:01:01.815Z" },
+    { url = "https://files.pythonhosted.org/packages/cd/7d/3fbe47f7422416afafb489ac2473f75c1acf9bcfc48376a446345255caeb/z3_solver-5.4.2.0-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:67f73676d9989378e7375a6e27229a57da17d6da3bf950cd7844c79224c185a7", size = 39239849, upload-time = "2026-12-03T21:01:04.97Z" },
+    { url = "https://files.pythonhosted.org/packages/41/30/3164ca76a9e2d456d266044a13fb7041834102e1e45b6d87f195e4b64352/z3_solver-5.4.2.0-py3-none-manylinux_2_38_aarch64.whl", hash = "sha256:7bc186d8a21c8b0ae1909d74a7b4290a17f10e5df5293302d5cadd7aa00dd7fd", size = 32859208, upload-time = "2026-12-03T21:01:07.827Z" },
+    { url = "https://files.pythonhosted.org/packages/7b/23/47744a688299ee31fd75389c2a88c861928899a8dab32b2c79b3a4f0b819/z3_solver-5.4.2.0-py3-none-manylinux_2_38_riscv64.whl", hash = "sha256:cf53ab83add9bbb8591a8529aaa680736aa273ff637953a147343a5d68983afc", size = 33817197, upload-time = "2026-12-03T21:01:10.844Z" },
+    { url = "https://files.pythonhosted.org/packages/82/a1/983001518f6f67c1890a9e9f2fb5a185848d5d8bbba1cc30db4641ed1ecb/z3_solver-5.4.2.0-py3-none-win32.whl", hash = "sha256:313c95c6d224d6b920a523df9b906b5869eeacb9b83bd71a71b2d0d623856ea2", size = 15516305, upload-time = "2026-12-03T21:01:13.917Z" },
+    { url = "https://files.pythonhosted.org/packages/f5/88/125644848c3312c96ee84e08d3a3ebee6288e20567a6d692cc938dc50002/z3_solver-5.4.2.0-py3-none-win_amd64.whl", hash = "sha256:addcc34b015236b9f20a76b679c5a9b3868fdf137c350fc5123c474d3a65a94d", size = 17215086, upload-time = "2026-12-03T21:01:16.208Z" },
+    { url = "https://files.pythonhosted.org/packages/6e/bd/2951682e1607bd53ee59bb0004cb0b3738109dcaa23b52f4ec3af111cee7/z3_solver-5.4.2.0-py3-none-win_arm64.whl", hash = "sha256:25b9e871b1e520baef5c75d7c80a5aa1564a26c47a738f1392be83209d97e36c", size = 17878610, upload-time = "2026-12-03T21:01:18.568Z" },
 ]

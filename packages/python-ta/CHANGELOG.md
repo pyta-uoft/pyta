@@ -54,6 +54,7 @@ list only contains the Pylint checkers enabled by default in PythonTA.
 - Fixed `OneIterationChecker` crashing with an `IndexError` when the `z3` option is enabled and a loop is the last statement in a function
 - Fixed missing `redundant-condition` reports on reassigned variables by adding versioning
 - Fixed the HTML report's Table of Contents sidebar expanding to half the page width and overlapping the error output in some browsers (e.g., Safari)
+- Fixed installing `python-ta` adding extraneous files outside the package
 
 ### 🔧 Internal changes
 

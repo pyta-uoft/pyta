@@ -40,6 +40,7 @@ list only contains the Pylint checkers enabled by default in PythonTA.
 
 ### 🐛 Bug fixes
 
+- Fixed `import python_ta` raising a `NameError` when the optional `cfg` dependencies (`graphviz`) are not installed
 - Converted LSP diagnostic columns to UTF-16 code-unit offsets for Unicode source text.
 - Normalized static type checker message ranges to use zero-based start columns.
 - Raise a `FileNotFoundError` with informative message in `python_ta.debug.snapshot` when `npx` is not found on the PATH, preventing a subprocess from being spawned that will ultimately fail.
@@ -77,6 +78,7 @@ list only contains the Pylint checkers enabled by default in PythonTA.
 - Fixed `test_user_config_file_no_default` and `test_user_config_toml_file_no_default` failing with pylint 4.1.4 by reading an empty config file in the expected linter.
 - Added per-example PythonTA configurations in `test_examples.py`.
 - Disabled pycodestyle checks E713, E714, and E721 because they duplicate Pylint checks C0117 and C0123.
+- Added a `minimal-install` CI job that runs `python_ta` on an example file using an install of `python-ta` without optional dependencies.
 
 ## [2.13.1] - 2026-08-12
 

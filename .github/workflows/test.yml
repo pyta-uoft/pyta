@@ -96,6 +96,32 @@ jobs:
           parallel: true
           fail-on-error: false
 
+  # Check a file using a plain (non-editable) install of python-ta with no optional extras,
+  # to catch code paths that only break when optional dependencies (graphviz, z3, watchdog) are missing.
+  minimal-install:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.15"]
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install python-ta without extras
+        run: |
+          python -m pip install --upgrade pip
+          pip install ./packages/python-ta
+      - name: Run python_ta on an example file
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -o pipefail
+          python_ta --output-format pyta-plain --exit-zero \
+            "$GITHUB_WORKSPACE/examples/pylint/w0108_unnecessary_lambda.py" | tee output.txt
+          grep -q "W0108 (unnecessary-lambda)" output.txt
+
   finish:
     needs: test
     if: github.event.pull_request.draft == false

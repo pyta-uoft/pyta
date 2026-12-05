@@ -78,13 +78,6 @@ Changelog = "https://github.com/pyta-uoft/pyta/blob/master/packages/python-ta/CH
 requires = ["uv_build>=0.9.23,<0.14.0"]
 build-backend = "uv_build"
 
-[tool.uv.build-backend]
-data = [
-    "src/python_ta/config",
-    "src/python_ta/reporters/templates",
-    "src/python_ta/debug/webstepper"
-]
-
 [tool.pytest.ini_options]
 minversion = "6.0"
 addopts = "-ra"

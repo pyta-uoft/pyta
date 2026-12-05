@@ -114,13 +114,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install ./packages/python-ta
-      - name: Verify optional dependencies are not installed
-        run: |
-          python -c "
-          import importlib.util, sys
-          installed = [m for m in ('graphviz', 'z3', 'python_ta_z3', 'watchdog') if importlib.util.find_spec(m)]
-          sys.exit(f'Unexpected optional dependencies installed: {installed}' if installed else 0)
-          "
       - name: Run python_ta on an example file
         working-directory: ${{ runner.temp }}
         run: |

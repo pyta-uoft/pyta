@@ -23,8 +23,7 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### 🔧 Internal changes
 
-- Pinned `z3` version to 4.x
-- Upgraded `z3` version to 5.3.x
+- Pinned `z3-solver` version to `~= 5.4.2` (previously unpinned)
 - Updated to astroid v4.3
 - Modified `Z3Parser.apply_name` to set initial variable names as `<name>!0` to align with variable versioning in `Z3Environment`
 

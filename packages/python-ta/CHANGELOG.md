@@ -32,7 +32,6 @@ Pylint checkers v4.1:
 
 - `looping-through-iterator`
 - `chained-comparison-all-equal`
-- `using-comprehension-unpacking-in-unsupported-version`
 
 For more information on these checkers, please see the
 [Pylint release notes](https://pylint.pycqa.org/en/latest/whatsnew/index.html). Note that the above

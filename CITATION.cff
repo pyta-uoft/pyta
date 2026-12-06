@@ -17,5 +17,5 @@ repository-code: "https://github.com/pyta-uoft/pyta"
 url: "https://www.cs.toronto.edu/~david/pyta/"
 abstract: Code checking tool for teaching Python.
 license: GPL-3.0
-version: 2.13.1
-date-released: "2026-08-12"
+version: 2.14.0
+date-released: "2026-12-05"

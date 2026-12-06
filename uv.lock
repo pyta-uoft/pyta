@@ -1965,7 +1965,7 @@ wheels = [
 
 [[package]]
 name = "python-ta"
-version = "2.13.1"
+version = "2.14.0"
 source = { editable = "packages/python-ta" }
 dependencies = [
     { name = "aiohttp" },
@@ -2092,7 +2092,7 @@ requires-dist = [
 
 [[package]]
 name = "python-ta-z3"
-version = "2.13.1"
+version = "2.14.0"
 source = { editable = "packages/python-ta-z3" }
 dependencies = [
     { name = "astroid" },

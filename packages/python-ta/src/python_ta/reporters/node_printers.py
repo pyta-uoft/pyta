@@ -8,6 +8,11 @@ from typing import TYPE_CHECKING, Any, Callable, Generator
 
 from astroid import nodes
 
+from python_ta.util.source_positions import (
+    message_column_to_codepoint,
+    utf8_offset_to_codepoint,
+)
+
 if TYPE_CHECKING:
     from python_ta.reporters.core import NewMessage
 
@@ -34,12 +39,14 @@ def render_generic(
 ) -> Generator[RenderResult, None, None]:
     """Default rendering for a message."""
     if node is not None:
-        start_line, start_col = node.fromlineno, node.col_offset
+        start_line = node.fromlineno
+        start_col = utf8_offset_to_codepoint(source_lines[start_line - 1], node.col_offset)
 
         if isinstance(node, (nodes.FunctionDef, nodes.ClassDef)):
             end_line, end_col = start_line, None
         else:
-            end_line, end_col = node.end_lineno, node.end_col_offset
+            end_line = node.end_lineno
+            end_col = utf8_offset_to_codepoint(source_lines[end_line - 1], node.end_col_offset)
 
         # Display up to 2 lines before node for context:
         yield from render_context(start_line - 2, start_line, source_lines)
@@ -214,8 +221,9 @@ def render_missing_return_type(
     config: Any | None = None,
 ) -> Generator[tuple[int, slice, LineType, str], None, None]:
     """Render a type annotation return message."""
-    start_line, start_col = node.fromlineno, node.parent.col_offset
-    end_line, end_col = node.end_lineno, node.end_col_offset
+    start_line = node.fromlineno
+    end_line = node.end_lineno
+    end_col = utf8_offset_to_codepoint(source_lines[end_line - 1], node.end_col_offset)
 
     # Display up to 2 lines before node for context:
     yield from render_context(start_line - 2, start_line, source_lines)
@@ -771,9 +779,9 @@ def render_static_type_checker_errors(
 ) -> Generator[tuple[int | None, slice, LineType, str], None, None]:
     """Render a message for incompatible argument types."""
     start_line = msg.line
-    start_col = msg.column
     end_line = msg.end_line
-    end_col = msg.end_column
+    start_col = message_column_to_codepoint(source_lines[start_line - 1], msg.column, msg.symbol)
+    end_col = message_column_to_codepoint(source_lines[end_line - 1], msg.end_column, msg.symbol)
     yield from render_context(start_line - 2, start_line, source_lines)
 
     if start_line == end_line:

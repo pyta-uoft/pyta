@@ -432,11 +432,19 @@ class TestStaticTypeCheckerCustomConfig(pylint.testutils.CheckerTestCase):
                 self.checker.process_module(mod)
 
 
-def test_static_type_renderer_uses_zero_based_column(mocker) -> None:
-    """Test that normalized mypy columns are used directly when rendering."""
-    source_line = 'x = "wrong"'
-    message = mocker.Mock(line=1, column=4, end_line=1, end_column=11)
+def test_static_type_renderer_converts_utf8_byte_columns(mocker) -> None:
+    """Test that normalized mypy byte columns are converted for string slicing."""
+    source_line = 'text = "😀"; x = "wrong"'
+    start_index = source_line.index('"wrong"')
+    end_index = start_index + len('"wrong"')
+    message = mocker.Mock(
+        line=1,
+        column=len(source_line[:start_index].encode("utf-8")),
+        end_line=1,
+        end_column=len(source_line[:end_index].encode("utf-8")),
+        symbol="incompatible-assignment",
+    )
 
     assert list(render_static_type_checker_errors(message, source_lines=[source_line])) == [
-        (1, slice(4, 11), LineType.ERROR, source_line)
+        (1, slice(start_index, end_index), LineType.ERROR, source_line)
     ]

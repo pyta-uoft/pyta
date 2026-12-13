@@ -13,6 +13,8 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### 🐛 Bug fixes
 
+- Corrected Unicode source highlighting in the plain, color, and HTML reporters.
+
 ### 🔧 Internal changes
 
 ## [2.14.0] - 2026-12-11
@@ -49,7 +51,6 @@ list only contains the Pylint checkers enabled by default in PythonTA.
 
 ### 🐛 Bug fixes
 
-- Corrected Unicode source highlighting in the plain, color, and HTML reporters.
 - Fixed `import python_ta` raising a `NameError` when the optional `cfg` dependencies (`graphviz`) are not installed
 - Converted LSP diagnostic columns to UTF-16 code-unit offsets for Unicode source text.
 - Normalized static type checker message ranges to use zero-based start columns.

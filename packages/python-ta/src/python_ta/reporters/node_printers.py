@@ -779,8 +779,8 @@ def render_static_type_checker_errors(
 ) -> Generator[tuple[int | None, slice, LineType, str], None, None]:
     """Render a message for incompatible argument types."""
     start_line = msg.line
-    end_line = msg.end_line
     start_col = message_column_to_codepoint(source_lines[start_line - 1], msg.column, msg.symbol)
+    end_line = msg.end_line
     end_col = message_column_to_codepoint(source_lines[end_line - 1], msg.end_column, msg.symbol)
     yield from render_context(start_line - 2, start_line, source_lines)
 

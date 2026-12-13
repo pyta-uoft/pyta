@@ -13,6 +13,8 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### 🐛 Bug fixes
 
+- Corrected Unicode source highlighting in the plain, color, and HTML reporters.
+
 ### 🔧 Internal changes
 
 ## [2.14.0] - 2026-12-11

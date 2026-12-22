@@ -18,7 +18,16 @@ def utf8_offset_to_utf16(line: str, byte_offset: int) -> int:
 
 def message_column_to_codepoint(line: str, column: int, symbol: str) -> int:
     """Normalize a checker-specific message column to a Unicode code-point offset."""
-    if symbol == "pep8-errors":
+    # Token- and line-based checks report character indices, unlike AST byte offsets.
+    if symbol in {
+        "pep8-errors",
+        "trailing-whitespace",
+        "fixme",
+        "anomalous-backslash-in-string",
+        "anomalous-unicode-escape-in-string",
+        "syntax-error",
+        "bidirectional-unicode",
+    } or symbol.startswith("invalid-character-"):
         return column
 
     return utf8_offset_to_codepoint(line, column)

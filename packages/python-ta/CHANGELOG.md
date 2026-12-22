@@ -13,6 +13,7 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### 🐛 Bug fixes
 
+- Fixed LSP diagnostic positions for code-point-based checks after non-ASCII characters.
 - Corrected Unicode source highlighting in the plain, color, and HTML reporters.
 
 ### 🔧 Internal changes

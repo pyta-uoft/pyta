@@ -127,3 +127,14 @@ def test_unicode_diagnostic_range(lsp_output):
         "start": {"line": 5, "character": 18},
         "end": {"line": 5, "character": 27},
     }
+
+
+def test_trailing_whitespace_after_unicode(tmp_path):
+    """A code-point column inside a UTF-8 sequence must not abort reporting."""
+    source = tmp_path / "example.py"
+    source.write_text('x = "é😀"  \n', encoding="utf-8")
+    output = StringIO()
+    check_all(module_name=[str(source)], config={"output-format": "pyta-lsp"}, output=output)
+    diagnostics = json.loads(output.getvalue())[0]["diagnostics"]
+    message = next(d for d in diagnostics if d["code"] == "C0303")
+    assert message["range"]["start"] == {"line": 0, "character": 9}

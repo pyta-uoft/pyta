@@ -1,5 +1,7 @@
 """Tests for source-position conversions."""
 
+import pytest
+
 from python_ta.util.source_positions import (
     message_column_to_codepoint,
     message_column_to_utf16,
@@ -24,3 +26,22 @@ def test_pycodestyle_column_conversion() -> None:
 
     assert message_column_to_codepoint(line, target_index, "pep8-errors") == target_index
     assert message_column_to_utf16(line, target_index, "pep8-errors") == 13
+
+
+@pytest.mark.parametrize(
+    "symbol",
+    [
+        "trailing-whitespace",
+        "fixme",
+        "anomalous-backslash-in-string",
+        "anomalous-unicode-escape-in-string",
+        "syntax-error",
+        "invalid-character-esc",
+        "bidirectional-unicode",
+    ],
+)
+def test_pylint_codepoint_columns(symbol: str) -> None:
+    """A code-point column may fall inside a multibyte character if treated as bytes."""
+    line = 'x = "é😀"  '
+    assert message_column_to_codepoint(line, 8, symbol) == 8
+    assert message_column_to_utf16(line, 8, symbol) == 9

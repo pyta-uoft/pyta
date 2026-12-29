@@ -1,5 +1,6 @@
 import astroid
 import pylint.testutils
+import pytest
 from astroid import nodes
 from python_ta_z3 import Z3Visitor
 
@@ -42,6 +43,42 @@ class TestImpossibleConditionChecker(pylint.testutils.CheckerTestCase):
             pylint.testutils.MessageTest(msg_id="impossible-condition", node=condition_node.test),
             ignore_position=True,
         ):
+            self.checker.visit_if(condition_node)
+
+    @pytest.mark.parametrize(
+        "annotation, outer",
+        [("int", "x == 0"), ("float", "x == 0.0"), ("str", "x == ''")],
+    )
+    def test_impossible_by_truthiness(self, annotation, outer):
+        src = f"""
+        def func(x: {annotation}):
+            if {outer}:
+                if x:
+                    print(x)
+        """
+        *_, condition_node = self._apply_cfg_visitor(src).nodes_of_class(nodes.If)
+
+        with self.assertAddsMessages(
+            pylint.testutils.MessageTest(msg_id="impossible-condition", node=condition_node.test),
+            ignore_position=True,
+        ):
+            self.checker.visit_if(condition_node)
+
+    @pytest.mark.parametrize(
+        "annotation, test",
+        [("int", "x"), ("str", "x"), ("int", "not x"), ("list", "x")],
+    )
+    def test_no_message_for_unconstrained_truthiness(self, annotation, test):
+        src = f"""
+        def func(x: {annotation}):
+            if {test}:
+                print(x)
+            while {test}:
+                x = x
+        """
+        condition_node, *_ = self._apply_cfg_visitor(src).nodes_of_class(nodes.If)
+
+        with self.assertNoMessages():
             self.checker.visit_if(condition_node)
 
     def test_impossible_conditional_statement(self):

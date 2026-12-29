@@ -14,6 +14,7 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### 🐛 Bug fixes
 
 - Corrected Unicode source highlighting in the plain, color, and HTML reporters.
+- Fixed a crash with Z3 enabled when a number or string is used as a condition.
 
 ### 🔧 Internal changes
 

@@ -289,7 +289,7 @@ class ControlFlowGraph:
             for edge in path:
                 # traverse through edge
                 if edge.condition is not None:
-                    condition_z3_constraint = z3_environment.parse_constraint(edge.condition)
+                    condition_z3_constraint = z3_environment.parse_condition(edge.condition)
                     if condition_z3_constraint is not None:
                         if edge.negate is not None:
                             z3_environment.add_constraint(
@@ -331,7 +331,7 @@ class ControlFlowGraph:
         """Return whether the loop condition is satisfiable."""
         if isinstance(loop, For):
             return True
-        cond = env.parse_constraint(loop.test)
+        cond = env.parse_condition(loop.test)
         if cond is None:
             return True
         solver = z3.Solver()
@@ -533,6 +533,21 @@ class Z3Environment:
             return parser.parse(node)
         except (Z3Exception, Z3ParseException):
             return None
+
+    def parse_condition(self, node: NodeNG) -> Optional[ExprRef]:
+        """Parse an Astroid node used as a condition, applying Python truthiness.
+        Return None if it cannot be expressed as a Z3 Boolean.
+        """
+        import z3
+
+        expr = self.parse_constraint(node)
+        if expr is None or z3.is_bool(expr):
+            return expr
+        if z3.is_int(expr) or z3.is_real(expr):
+            return expr != 0
+        if z3.is_string(expr):
+            return z3.Length(expr) > 0
+        return None
 
     def parse_aug_assign(self, node: AugAssign) -> Optional[ExprRef]:
         """Parse an AugAssign node to a Z3 constraint

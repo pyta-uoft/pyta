@@ -86,7 +86,7 @@ class ConditionLogicChecker(BaseChecker):
         for edge in predecessors:
             for path_id, constraints in edge.z3_constraints.items():
                 env = Z3Environment(edge.z3_vars[path_id], [])
-                cond = env.parse_constraint(node.test)
+                cond = env.parse_condition(node.test)
 
                 # If the condition cannot be parsed, report nothing
                 if cond is None:
